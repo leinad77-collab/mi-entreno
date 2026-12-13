@@ -1,0 +1,750 @@
+/* =========================================================
+   ESTILOS: aquí se decide cómo se VE la app.
+   Cada bloque dice: "a ESTOS elementos { ponles ESTO }"
+   ========================================================= */
+
+/* --- Variables de color: cámbialas aquí y cambia toda la app --- */
+:root {
+  --fondo: #0f1115;        /* fondo general (casi negro) */
+  --tarjeta: #181b22;      /* fondo de las tarjetas */
+  --linea: #2a2f3a;        /* bordes y separadores */
+  --texto: #e8eaf0;        /* texto principal */
+  --texto-suave: #8b93a5;  /* texto secundario (gris) */
+  --acento: #f97316;       /* color principal: naranjo */
+}
+
+/* --- La página completa --- */
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font-family: -apple-system, system-ui, sans-serif; /* letra del iPhone */
+}
+
+/* --- Encabezado de arriba --- */
+header {
+  /* env(safe-area-inset-top) deja espacio para la "isla" del iPhone */
+  padding: calc(env(safe-area-inset-top) + 16px) 20px 8px;
+}
+h1 {
+  margin: 0;
+  font-size: 30px;
+}
+h2 {
+  font-size: 14px;
+  color: var(--texto-suave);
+  text-transform: uppercase;
+  margin: 24px 0 8px;
+}
+
+/* --- Contenido central --- */
+main {
+  padding: 0 20px 100px; /* 100px abajo para que la barra no tape nada */
+}
+
+/* Las pantallas están ocultas... */
+.pantalla {
+  display: none;
+}
+/* ...excepto la que tiene la clase "activa" */
+.pantalla.activa {
+  display: block;
+}
+
+/* --- Tarjetas y textos --- */
+.tarjeta {
+  background: var(--tarjeta);
+  border-radius: 14px;
+  padding: 16px;
+  margin: 12px 0;
+}
+.numero {
+  font-size: 34px;
+  font-weight: bold;
+  margin: 0;
+  color: var(--acento);
+}
+.subtitulo {
+  color: var(--texto-suave);
+  font-size: 14px;
+  margin: 0;
+}
+.vacio {
+  color: var(--texto-suave);
+  text-align: center;
+  padding: 30px 0;
+}
+
+/* --- Barra de pestañas fija abajo --- */
+nav {
+  position: fixed;  /* se queda pegada aunque hagas scroll */
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;    /* pone los botones uno al lado del otro */
+  background: var(--tarjeta);
+  border-top: 1px solid var(--linea);
+  padding-bottom: env(safe-area-inset-bottom); /* espacio de la barrita del iPhone */
+}
+.pestana {
+  flex: 1;          /* cada botón ocupa el mismo ancho */
+  background: none;
+  border: none;
+  color: var(--texto-suave);
+  font-size: 11px;
+  padding: 8px 0;
+}
+.pestana .icono {
+  display: block;
+  font-size: 22px;
+}
+/* La pestaña seleccionada se pinta con el color de acento */
+.pestana.activa {
+  color: var(--acento);
+}
+
+/* =========================================================
+   ETAPA 2: botón "+", formulario y tarjetas de entreno
+   ========================================================= */
+
+/* --- Botón redondo "+" flotando sobre la barra --- */
+#boton-agregar {
+  position: fixed;
+  right: 20px;
+  bottom: calc(env(safe-area-inset-bottom) + 76px);
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;   /* 50% = círculo */
+  border: none;
+  background: var(--acento);
+  color: white;
+  font-size: 32px;
+}
+
+/* --- La hoja del formulario: tapa toda la pantalla --- */
+.hoja {
+  position: fixed;
+  inset: 0;                         /* arriba, abajo, izq y der = 0 */
+  background: var(--fondo);
+  overflow-y: auto;                 /* permite scroll si no cabe */
+  transform: translateY(100%);      /* escondida: corrida hacia abajo */
+  transition: transform 0.25s;      /* se desliza suavemente */
+  z-index: 10;                      /* queda por encima de todo */
+}
+.hoja.abierta {
+  transform: translateY(0);         /* visible */
+}
+.hoja form {
+  padding: calc(env(safe-area-inset-top) + 10px) 20px 40px;
+}
+.hoja-encabezado {
+  display: flex;
+  justify-content: space-between;   /* Cancelar | título | Guardar */
+  align-items: center;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--linea);
+  margin-bottom: 8px;
+}
+
+/* --- Botones genéricos --- */
+.boton {
+  background: var(--tarjeta);
+  color: var(--texto);
+  border: none;
+  border-radius: 10px;
+  padding: 8px 14px;
+  font-size: 15px;
+}
+.boton.principal {
+  background: var(--acento);
+  color: white;
+  font-weight: bold;
+}
+
+/* --- Campos del formulario --- */
+label {
+  display: block;
+  color: var(--texto-suave);
+  font-size: 14px;
+  margin-top: 16px;
+}
+input, select, textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;  /* el ancho incluye el relleno */
+  margin-top: 6px;
+  padding: 12px;
+  background: var(--tarjeta);
+  color: var(--texto);
+  border: 1px solid var(--linea);
+  border-radius: 10px;
+  font-size: 16px;         /* 16px o más evita que el iPhone haga zoom */
+  font-family: inherit;
+}
+
+/* --- Tarjeta de un entreno en la lista --- */
+.entreno {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.icono-entreno {
+  font-size: 28px;
+}
+
+/* =========================================================
+   ETAPA 3A: ejercicios y series
+   ========================================================= */
+
+/* Todo lo que tenga el atributo "hidden" queda escondido sí o sí */
+[hidden] {
+  display: none !important;
+}
+
+.boton.ancho {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 12px;
+}
+.boton.peligro {
+  background: #3a1d1d;
+  color: #f87171;
+  margin-top: 28px;
+}
+.boton-mini {
+  background: none;
+  border: 1px solid var(--linea);
+  color: var(--texto-suave);
+  border-radius: 8px;
+  height: 36px;
+  font-size: 16px;
+}
+
+/* Dentro de una tarjeta, los campos usan el fondo oscuro para resaltar */
+.ejercicio input {
+  background: var(--fondo);
+}
+.fila {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.fila input {
+  margin-top: 0;
+}
+.fila .boton-mini {
+  width: 40px;
+  flex: none;      /* no se achica */
+}
+.ultima {
+  margin: 6px 0 2px;
+  font-size: 13px;
+}
+
+/* Cada serie es una fila de 5 columnas: # | reps | kg | ✓ | − */
+.serie {
+  display: grid;
+  grid-template-columns: 20px 1fr 1fr 44px 36px;
+  gap: 6px;
+  align-items: center;
+  margin: 6px 0;
+}
+.serie input {
+  margin-top: 0;
+  padding: 9px;
+  text-align: center;
+}
+.encabezado-serie {
+  color: var(--texto-suave);
+  font-size: 12px;
+  text-align: center;
+}
+.check {
+  height: 38px;
+  border-radius: 8px;
+  border: 1px solid var(--linea);
+  background: var(--fondo);
+  color: var(--texto-suave);
+  font-size: 18px;
+}
+/* Serie marcada como hecha: check verde y campos con borde naranjo */
+.serie.hecha .check {
+  background: #22c55e;
+  border-color: #22c55e;
+  color: white;
+}
+.serie.hecha input {
+  border-color: var(--acento);
+}
+
+/* =========================================================
+   ETAPA 3B: natación, escalada, trote y esfuerzo
+   ========================================================= */
+
+/* "Chips": botones redondeados para elegir una opción */
+.chips {
+  display: flex;
+  flex-wrap: wrap;   /* si no caben, pasan a la siguiente línea */
+  gap: 6px;
+  margin-top: 6px;
+}
+.chip {
+  background: var(--tarjeta);
+  color: var(--texto);
+  border: 1px solid var(--linea);
+  border-radius: 999px;   /* número grande = bordes totalmente redondos */
+  padding: 8px 12px;
+  font-size: 14px;
+}
+.chip.on {
+  background: var(--acento);
+  border-color: var(--acento);
+  color: white;
+}
+/* Los 10 botones de esfuerzo se reparten parejo en 2 filas de 5 */
+#lista-esfuerzo {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+}
+
+/* Caja donde aparece el ritmo calculado */
+.ritmo {
+  margin-top: 6px;
+  padding: 12px;
+  background: var(--tarjeta);
+  border-radius: 10px;
+  color: var(--acento);
+  font-weight: bold;
+}
+
+/* Fila de intervalo: repet. | metros | descanso | − */
+.intervalo {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 36px;
+  gap: 6px;
+  align-items: center;
+  margin: 6px 0;
+}
+/* Fila de vía: grado | intentos | Encadené | − */
+.via {
+  display: grid;
+  grid-template-columns: 1fr 1fr 100px 36px;
+  gap: 6px;
+  align-items: center;
+  margin: 6px 0;
+}
+.intervalo input, .via input {
+  margin-top: 0;
+  padding: 9px;
+  text-align: center;
+}
+.via .chip {
+  padding: 9px 4px;
+}
+
+/* =========================================================
+   ETAPA 4: rutinas
+   ========================================================= */
+
+/* Fila de días L M X J V S D: 7 columnas iguales */
+.selector-dias {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+.dia {
+  background: var(--tarjeta);
+  color: var(--texto);
+  border: 1px solid var(--linea);
+  border-radius: 10px;
+  padding: 10px 0;
+  font-size: 15px;
+  font-weight: bold;
+}
+.dia.es-hoy {
+  border-color: var(--acento);   /* el día de hoy tiene borde naranjo */
+}
+.dia.on {
+  background: var(--acento);     /* el día elegido va relleno */
+  border-color: var(--acento);
+  color: white;
+}
+
+/* Cabecera de la tarjeta de rutina: ícono | nombre | botón */
+.cabecera-rutina {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.crece {
+  flex: 1;   /* ocupa todo el espacio que sobre */
+}
+.detalle-rutina {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--linea);
+}
+.fila-rutina {
+  display: flex;
+  justify-content: space-between;
+  font-size: 14px;
+  padding: 3px 0;
+}
+.hecha-hoy {
+  color: #22c55e;
+  font-weight: bold;
+}
+
+/* Series | Reps | Kg en el formulario de rutina */
+.objetivo {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.objetivo label {
+  margin-top: 8px;
+  font-size: 12px;
+}
+.objetivo input {
+  text-align: center;
+  padding: 9px;
+}
+
+/* =========================================================
+   ETAPA 5A: calendario
+   ========================================================= */
+
+.mes-encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 8px 0 12px;
+}
+.mes-encabezado b {
+  font-size: 18px;
+}
+.mes-encabezado .boton {
+  font-size: 20px;
+  padding: 4px 16px;
+}
+
+/* La grilla: 7 columnas, una por día de la semana */
+.calendario {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.dias-semana {
+  color: var(--texto-suave);
+  font-size: 12px;
+  text-align: center;
+  margin-bottom: 4px;
+}
+
+/* Cada día es un botón cuadrado */
+.celda {
+  aspect-ratio: 1;              /* ancho = alto → cuadrado */
+  background: var(--tarjeta);
+  color: var(--texto);
+  border: 1px solid transparent;
+  border-radius: 10px;
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;       /* número arriba, puntos abajo */
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0;
+}
+.celda.fuera {
+  opacity: 0.35;                /* días de otro mes, más apagados */
+}
+.celda.hoy {
+  border-color: var(--acento);
+}
+.celda.elegido {
+  background: var(--linea);
+  font-weight: bold;
+}
+
+/* Los puntitos de color */
+.puntos {
+  display: flex;
+  gap: 2px;
+  height: 6px;
+}
+.puntos i, .leyenda i {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+}
+.leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 10px;
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+.leyenda i {
+  margin-right: 4px;
+}
+/* Rutina programada: círculo vacío (solo borde de color) */
+.puntos i.programado, .leyenda i.programado {
+  background: transparent;
+  border: 1.5px solid;
+  box-sizing: border-box;
+}
+/* Tarjeta de rutina pendiente: borde punteado para diferenciarla de lo hecho */
+.programada {
+  background: transparent;
+  border: 1px dashed var(--linea);
+}
+.programada .boton-mini.borrar {
+  width: 40px;
+  flex: none;
+}
+#titulo-dia-elegido {
+  text-transform: none;
+  font-size: 16px;
+  color: var(--texto);
+}
+.planificado {
+  margin-top: 8px;
+}
+
+/* =========================================================
+   MODO ENTRENAMIENTO: ejercicios desplegables y "realizado"
+   ========================================================= */
+
+/* Cabecera del ejercicio: es un botón que ocupa todo el ancho */
+.cabecera-ejercicio {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  background: none;
+  border: none;
+  color: var(--texto);
+  font-size: 16px;
+  padding: 4px 0;
+  text-align: left;
+}
+/* Si el ejercicio está abierto, separamos la cabecera del contenido */
+.cabecera-ejercicio + .fila {
+  margin-top: 10px;
+}
+/* Ejercicio realizado: rodeado de verde */
+.ejercicio.realizado {
+  border: 2px solid #22c55e;
+}
+.botones-ejercicio {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+.boton.verde {
+  background: #22c55e;
+  color: white;
+  font-weight: bold;
+}
+/* Botón del final "Rutina realizada": compacto y centrado */
+.boton.centrado {
+  display: block;
+  margin: 24px auto 0;   /* "auto" a los lados = centrado */
+  padding: 10px 22px;
+}
+
+/* Día del calendario con la rutina completada: borde verde
+   (va después de .celda.hoy para ganarle si es hoy) */
+.celda.completado {
+  border: 2px solid #22c55e;
+}
+.leyenda i.completo {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  border: 2px solid #22c55e;
+  box-sizing: border-box;
+  vertical-align: -1px;
+}
+
+/* =========================================================
+   ETAPA 5B: progreso
+   ========================================================= */
+
+.selector-periodo {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.selector-periodo .chip.on {
+  background: var(--acento);
+  border-color: var(--acento);
+  color: white;
+}
+
+/* 3 números grandes en fila */
+.estadisticas {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 12px;
+}
+.estadistica {
+  background: var(--tarjeta);
+  border-radius: 14px;
+  padding: 12px 6px;
+  text-align: center;
+}
+.estadistica b {
+  display: block;
+  font-size: 26px;
+  color: var(--acento);
+}
+.estadistica span {
+  font-size: 12px;
+  color: var(--texto-suave);
+}
+
+/* Barra de porcentaje: una caja gris con otra verde adentro */
+.barra {
+  height: 10px;
+  background: var(--fondo);
+  border-radius: 999px;
+  margin-top: 10px;
+  overflow: hidden;
+}
+.barra div {
+  height: 100%;
+  background: #22c55e;
+  border-radius: 999px;
+}
+
+/* Tarjeta de resumen con una franja del color de la actividad */
+.resumen-actividad {
+  border-left: 4px solid;
+  border-radius: 0 14px 14px 0;
+}
+
+/* El gráfico SVG: los colores se ponen con CSS */
+.grafico {
+  width: 100%;
+  display: block;
+}
+.grafico polyline {
+  fill: none;
+  stroke: var(--acento);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.grafico circle {
+  fill: var(--acento);
+}
+.grafico .guia {
+  stroke: var(--linea);
+  stroke-dasharray: 3 4;   /* línea punteada */
+}
+.grafico text {
+  fill: var(--texto-suave);
+  font-size: 10px;
+}
+.texto-acento {
+  color: var(--acento);
+}
+
+/* --- Análisis de un ejercicio --- */
+#grafico-ejercicio .chips {
+  margin-bottom: 8px;
+}
+/* Punto tocado: más grande, con borde blanco */
+.grafico circle.elegido {
+  stroke: white;
+  stroke-width: 2;
+}
+/* Zona invisible alrededor de cada punto para tocarlo fácil */
+.grafico circle.zona-toque {
+  fill: transparent;
+  cursor: pointer;
+}
+/* Primero → Ahora → Cambio */
+.comparacion {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 6px 8px;
+  align-items: center;
+  margin: 8px 0;
+}
+.comparacion span {
+  display: block;
+  font-size: 11px;
+}
+.comparacion b {
+  font-size: 17px;
+}
+.comparacion .flecha {
+  color: var(--texto-suave);
+  font-size: 20px;
+}
+.comparacion > div:last-child {
+  grid-column: 1 / -1;   /* "Cambio" ocupa toda la fila de abajo */
+}
+.sube { color: #22c55e; }
+.baja { color: #f87171; }
+.comparacion .sube b, .comparacion .baja b { color: inherit; }
+
+.detalle-punto {
+  background: var(--fondo);
+  border-radius: 10px;
+  padding: 10px;
+  margin-top: 6px;
+  font-size: 14px;
+}
+/* Historial: fecha | valor | cambio */
+.fila-historial {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--linea);
+  cursor: pointer;
+}
+.fila-historial > :last-child {
+  text-align: right;
+}
+.fila-historial.elegida {
+  background: var(--linea);
+  border-radius: 8px;
+}
+#ejercicio-progreso {
+  margin-bottom: 4px;
+}
+
+/* Botón "Importar respaldo" (es un label que parece botón) */
+.boton-archivo {
+  color: var(--texto);
+  text-align: center;
+  box-sizing: border-box;
+  font-size: 15px;
+}
+.estado {
+  margin-top: 12px;
+}
+
+/* Botón esperando el segundo toque para confirmar: rojo */
+.confirmando {
+  background: #dc2626 !important;
+  border-color: #dc2626 !important;
+  color: white !important;
+  width: auto !important;
+}
+
+/* Caja con las indicaciones de la rutina al empezar */
+.indicaciones {
+  margin-top: 12px;
+  color: var(--texto);
+  font-weight: normal;
+}

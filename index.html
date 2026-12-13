@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <!-- La "cabeza" (head) no se ve: le da información al navegador -->
+  <meta charset="utf-8">
+  <!-- Hace que la app se vea bien en el ancho del celular -->
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mi Entreno</title>
+
+  <!-- ===== Para instalarla en el iPhone ===== -->
+  <!-- El "manifest" describe la app: nombre, ícono, colores -->
+  <link rel="manifest" href="manifest.json">
+  <!-- Ícono en la pantalla de inicio del iPhone -->
+  <link rel="apple-touch-icon" href="icono-180.png">
+  <!-- Se abre a pantalla completa, sin la barra de Safari -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <!-- Nombre bajo el ícono -->
+  <meta name="apple-mobile-web-app-title" content="Mi Entreno">
+  <!-- La barra de arriba (hora, batería) se ve sobre el fondo oscuro -->
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#0f1115">
+  <!-- Conectamos el archivo de estilos (colores, tamaños) -->
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+  <!-- ===== ENCABEZADO: el título de arriba ===== -->
+  <header>
+    <p class="subtitulo" id="fecha-hoy"></p>
+    <h1 id="titulo">Hoy</h1>
+  </header>
+
+  <!-- ===== CONTENIDO: una sección por pantalla ===== -->
+  <main>
+    <section id="pantalla-hoy" class="pantalla activa">
+      <div class="tarjeta">
+        <!-- El id permite que JavaScript encuentre este número y lo cambie -->
+        <p class="numero" id="contador-semana">0</p>
+        <p class="subtitulo">entrenos esta semana</p>
+      </div>
+      <h2>Rutina de hoy</h2>
+      <!-- JavaScript pone aquí las rutinas asignadas al día de hoy -->
+      <div id="rutinas-hoy"></div>
+      <h2>Registrado hoy</h2>
+      <!-- Esta caja empieza vacía: JavaScript la llena con tus entrenos -->
+      <div id="lista-hoy"></div>
+    </section>
+
+    <section id="pantalla-calendario" class="pantalla">
+      <!-- ‹ diciembre de 2026 › -->
+      <div class="mes-encabezado">
+        <button type="button" class="boton" id="mes-anterior" aria-label="Mes anterior">‹</button>
+        <b id="nombre-mes"></b>
+        <button type="button" class="boton" id="mes-siguiente" aria-label="Mes siguiente">›</button>
+      </div>
+
+      <!-- Letras de los días y la grilla de días (la llena JavaScript) -->
+      <div class="calendario dias-semana">
+        <span>L</span><span>M</span><span>X</span><span>J</span><span>V</span><span>S</span><span>D</span>
+      </div>
+      <div class="calendario" id="grilla-mes"></div>
+      <div class="leyenda" id="leyenda"></div>
+
+      <!-- Lo que hiciste el día que tocaste -->
+      <h2 id="titulo-dia-elegido"></h2>
+      <div id="entrenos-del-dia"></div>
+      <button type="button" class="boton ancho" id="registrar-en-dia">+ Registrar en este día</button>
+    </section>
+
+    <section id="pantalla-rutinas" class="pantalla">
+      <!-- Los botones L M X J V S D (los dibuja JavaScript) -->
+      <div class="selector-dias" id="selector-dias"></div>
+      <h2 id="nombre-dia"></h2>
+      <div id="rutinas-del-dia"></div>
+
+      <h2>Todas mis rutinas</h2>
+      <div id="todas-rutinas"></div>
+      <button type="button" class="boton ancho" id="boton-nueva-rutina">+ Nueva rutina</button>
+    </section>
+
+    <section id="pantalla-progreso" class="pantalla">
+      <!-- Período: cambia los números de resumen -->
+      <div class="selector-periodo" id="selector-periodo">
+        <button type="button" class="chip" data-periodo="semana">Semana</button>
+        <button type="button" class="chip" data-periodo="mes">Mes</button>
+        <button type="button" class="chip" data-periodo="anio">Año</button>
+      </div>
+
+      <!-- 3 números grandes: entrenos, horas y racha -->
+      <div class="estadisticas" id="estadisticas"></div>
+
+      <h2>Rutinas cumplidas</h2>
+      <div id="cumplimiento"></div>
+
+      <h2>Por actividad</h2>
+      <div id="resumen-actividades"></div>
+
+      <h2>Workout · peso máximo</h2>
+      <select id="ejercicio-progreso"></select>
+      <div class="tarjeta" id="grafico-ejercicio"></div>
+
+      <h2>Escalada · grado máximo encadenado</h2>
+      <div class="tarjeta" id="grafico-escalada"></div>
+
+      <h2>Récords personales 🏆</h2>
+      <div id="records"></div>
+
+      <h2>Tus datos</h2>
+      <div class="tarjeta">
+        <p class="subtitulo">Tus entrenos se guardan solo en este teléfono. Exporta un respaldo de vez en cuando y guárdalo en Archivos, iCloud o envíatelo por correo.</p>
+        <button type="button" class="boton principal ancho" id="exportar">⬇️ Exportar respaldo</button>
+        <!-- Un <label> que envuelve un <input type="file"> escondido: tocar el label abre el selector de archivos -->
+        <label class="boton ancho boton-archivo">⬆️ Importar respaldo
+          <input type="file" id="importar" accept=".json,application/json" hidden>
+        </label>
+        <div id="estado-respaldo"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== BARRA DE PESTAÑAS: abajo de la pantalla ===== -->
+  <nav>
+    <button class="pestana activa" data-pantalla="hoy">
+      <span class="icono">🏠</span>Hoy
+    </button>
+    <button class="pestana" data-pantalla="calendario">
+      <span class="icono">📅</span>Calendario 
+    </button>
+    <button class="pestana" data-pantalla="rutinas">
+      <span class="icono">💪</span>Rutinas
+    </button>
+    <button class="pestana" data-pantalla="progreso">
+      <span class="icono">📈</span>Progreso
+    </button>
+  </nav>
+
+  <!-- ===== BOTÓN "+" flotante para registrar un entreno ===== -->
+  <button id="boton-agregar" aria-label="Registrar entreno">+</button>
+
+  <!-- ===== HOJA DEL FORMULARIO: está escondida hasta tocar "+" ===== -->
+  <div id="hoja" class="hoja">
+    <!-- Un <form> agrupa los campos. Al tocar "Guardar" se "envía" -->
+    <form id="formulario">
+      <div class="hoja-encabezado">
+        <!-- type="button": este botón NO envía el formulario -->
+        <button type="button" class="boton" id="boton-cancelar">Cancelar</button>
+        <b id="titulo-hoja">Nuevo entreno</b>
+        <!-- type="submit": este botón SÍ envía el formulario -->
+        <button type="submit" class="boton principal">Guardar</button>
+      </div>
+
+      <!-- Si empezaste desde una rutina, aquí se ven sus indicaciones -->
+      <div class="ritmo indicaciones" id="indicaciones-entreno" hidden></div>
+
+      <!-- El "name" de cada campo es el nombre con que JavaScript lo lee -->
+      <label>Actividad
+        <select name="tipo">
+          <option value="workout">🏋️ Workout</option>
+          <option value="escalada">🧗 Escalada</option>
+          <option value="natacion">🏊 Natación</option>
+          <option value="trote">🏃 Trote</option>
+        </select>
+      </label>
+
+      <label>Fecha
+        <input type="date" name="fecha" required>
+      </label>
+
+      <label>Duración (minutos)
+        <input type="number" name="duracion" min="1" inputmode="numeric" placeholder="60">
+      </label>
+
+      <!-- Solo se ve en Workout ("hidden" = escondido) -->
+      <div id="seccion-fuerza" hidden>
+        <h2>Ejercicios</h2>
+        <!-- JavaScript dibuja aquí cada ejercicio con sus series -->
+        <div id="lista-ejercicios"></div>
+        <button type="button" class="boton ancho" data-accion="agregar-ejercicio">+ Agregar ejercicio</button>
+        <!-- Sugerencias al escribir el nombre de un ejercicio -->
+        <datalist id="lista-nombres"></datalist>
+      </div>
+
+      <!-- Solo se ve en Natación -->
+      <div id="seccion-natacion" hidden>
+        <label>Lugar</label>
+        <div class="chips">
+          <button type="button" class="chip" data-accion="lugar" data-valor="Piscina">🏊 Piscina</button>
+          <button type="button" class="chip" data-accion="lugar" data-valor="Aguas abiertas">🌊 Aguas abiertas</button>
+          <button type="button" class="chip" data-accion="lugar" data-valor="Lago">🏞️ Lago</button>
+        </div>
+        <label>Metros totales
+          <input name="metros" inputmode="numeric" placeholder="1500">
+        </label>
+        <label>Ritmo (automático)</label>
+        <div class="ritmo" id="ritmo-natacion"></div>
+
+        <h2>Series / intervalos</h2>
+        <div class="intervalo encabezado-serie" id="encabezado-intervalos">
+          <span>Repet.</span><span>Metros</span><span>Desc. (s)</span><span></span>
+        </div>
+        <div id="lista-intervalos"></div>
+        <p class="subtitulo" id="suma-intervalos"></p>
+        <button type="button" class="boton ancho" data-accion="agregar-intervalo">+ Agregar intervalo</button>
+      </div>
+
+      <!-- Solo se ve en Escalada -->
+      <div id="seccion-escalada" hidden>
+        <h2>Vías / problemas</h2>
+        <div class="via encabezado-serie">
+          <span>Grado</span><span>Intentos</span><span></span><span></span>
+        </div>
+        <div id="lista-vias"></div>
+        <button type="button" class="boton ancho" data-accion="agregar-via">+ Agregar vía</button>
+      </div>
+
+      <!-- Solo se ve en Trote -->
+      <div id="seccion-trote" hidden>
+        <label>Distancia (km)
+          <input name="km" inputmode="decimal" placeholder="5">
+        </label>
+        <label>Ritmo (automático)</label>
+        <div class="ritmo" id="ritmo-trote"></div>
+      </div>
+
+      <!-- Para todas las actividades -->
+      <label>Esfuerzo (1 = suave, 10 = al máximo)</label>
+      <div class="chips" id="lista-esfuerzo"></div>
+
+      <label>Notas
+        <textarea name="notas" rows="3" placeholder="Cómo te sentiste, qué hiciste..."></textarea>
+      </label>
+
+      <!-- Termina el entreno: lo guarda como "realizado" (verde en el calendario) -->
+      <button type="button" class="boton principal centrado" id="boton-completar">✅ Rutina realizada</button>
+
+      <!-- Solo aparece cuando editas un entreno que ya existe -->
+      <button type="button" class="boton peligro ancho" id="boton-eliminar" hidden>Eliminar entreno</button>
+    </form>
+  </div>
+
+  <!-- ===== HOJA PARA CREAR O EDITAR UNA RUTINA ===== -->
+  <div id="hoja-rutina" class="hoja">
+    <form id="formulario-rutina">
+      <div class="hoja-encabezado">
+        <button type="button" class="boton" id="cancelar-rutina">Cancelar</button>
+        <b id="titulo-rutina">Nueva rutina</b>
+        <button type="submit" class="boton principal">Guardar</button>
+      </div>
+
+      <!-- "required": no deja guardar si el nombre está vacío -->
+      <label>Nombre de la rutina
+        <input name="nombre" required placeholder="Tren superior">
+      </label>
+
+      <label>Actividad
+        <select name="tipo">
+          <option value="workout">🏋️ Workout</option>
+          <option value="escalada">🧗 Escalada</option>
+          <option value="natacion">🏊 Natación</option>
+          <option value="trote">🏃 Trote</option>
+        </select>
+      </label>
+
+      <label>Días de la semana</label>
+      <div class="selector-dias" id="dias-rutina"></div>
+
+      <!-- Solo para Workout -->
+      <div id="seccion-rutina-fuerza" hidden>
+        <h2>Ejercicios</h2>
+        <div id="ejercicios-rutina"></div>
+        <button type="button" class="boton ancho" data-accion="agregar">+ Agregar ejercicio</button>
+      </div>
+
+      <label>Indicaciones
+        <textarea name="indicaciones" rows="3" placeholder="Ej: 8×100 m con 20 s de descanso, o 5 km a ritmo suave"></textarea>
+      </label>
+
+      <button type="button" class="boton peligro ancho" id="eliminar-rutina" hidden>Eliminar rutina</button>
+    </form>
+  </div>
+
+  <!-- Conectamos el archivo de JavaScript (lo que la app "hace") -->
+  <script src="app.js"></script>
+</body>
+</html>
